@@ -46,6 +46,7 @@ When unsure, write the ADR. A decision recorded as a convention is enforced by n
 
 | You have | Run |
 |---|---|
+| not sure which command to run, what it needs first or what comes next | `/tk-ask [question]` — with no question, it reads where this repository is and names the next command; it changes nothing |
 | a freshly handed-over repository, or an existing application the harness has just been installed in | `/tk-bootstrap` — once |
 | a new engagement on this system — a SOW, a next phase, a body of requirements | `/tk-new-engagement <name>` — two sessions |
 | an idea, a client request or a bug report, not in the tracker yet | `/tk-new-story <idea>` |
@@ -57,6 +58,7 @@ When unsure, write the ADR. A decision recorded as a convention is enforced by n
 | a pull request to review — a teammate's, or your own before asking a person | `/tk-pr-review <PR>` |
 | a spike — from the backlog, or because planning stopped on one | `/tk-spike <KEY>` |
 | superseded ADRs piling up | `/tk-archive-adrs` |
+| architecture, project context or conventions that no longer describe the code — work done outside the harness, or code that grew past them | `/tk-refresh-baseline` |
 
 **One command per session, started by you.** None of them starts another; each tells you what to run next. If a session dies, run the same command again.
 
@@ -146,7 +148,7 @@ To review a pull request — a teammate's, one from outside the harness, or your
                           ready for the tech lead. Never approves or merges.
 ```
 
-Plus `/tk-archive-adrs` — housekeeping, when decisions have accumulated.
+Plus `/tk-archive-adrs` — housekeeping, when decisions have accumulated — and `/tk-refresh-baseline`, when the code has moved past the baseline documents: it proposes each change per statement, with the code it read, and writes only what you agree to. A statement an accepted ADR backs that the code contradicts is reported, never edited.
 
 **`/tk-new-story` decides what and why; `/tk-plan-spec` decides how.** One story with phases is the default — split only when part of it is blocked, the parts ship separately, or one pull request could not be reviewed with care.
 
@@ -158,7 +160,7 @@ Plus `/tk-archive-adrs` — housekeeping, when decisions have accumulated.
 
 **The harness is written against one OpenSpec release**, and `tk-harness openspec check` says whether this machine and this repo have it. Regenerate the `opsx` files with `tk-harness openspec init`, never bare `openspec init` or `openspec update` — those write whatever release happens to be installed, and the commands' instructions describe the pinned one.
 
-**A missing OpenSpec skill is a blocker, and the fix is the developer's to approve.** When the check says `BLOCKED`, it has changed nothing and printed what `tk-harness openspec update` would do — install or replace OpenSpec, regenerate this repo's files. Put that to the developer and wait. Run `tk-harness openspec update --yes` only on their yes; on a no, stop. Never update, upgrade or downgrade OpenSpec unasked, and never work around a missing skill by hand.
+**A missing OpenSpec skill is a blocker, and the fix is the developer's to approve.** When the check says `BLOCKED`, it has changed nothing and printed what `tk-harness openspec update` would do — regenerate this repo's files from the pinned release — and, when the `openspec` on PATH cannot run the skills, that this is the developer's to fix. Put that to the developer and wait. Run `tk-harness openspec update --yes` only on their yes; on a no, stop. Never install, update, upgrade or downgrade OpenSpec — `npm install -g` least of all: it changes the release every other repository on the machine uses — and never work around a missing skill by hand.
 
 ## The three gates
 
@@ -190,6 +192,7 @@ Plus `/tk-archive-adrs` — housekeeping, when decisions have accumulated.
 | `/tk-new-engagement` | creates `engagement/<name>` and its stories branch | ✓ — the engagement's files, `docs/` | ✓ | **opens it** — the engagement PR, then the stories record's |
 | `/tk-spike` | creates | ✓ — `spikes/<ref>/` only | ✓ | **opens it**, reference only |
 | `/tk-archive-adrs` | creates | ✓ — the moves only | ✓ | **opens it** |
+| `/tk-refresh-baseline` | creates | ✓ — the four baseline documents only | ✓ | **opens it** |
 
 Nothing else touches git. The branch shape and the commit convention are in `docs/conventions.md`. **Whatever the tracker:** a pull request's title and a commit's subject start with the story's key and a colon — `<KEY>: …` — and a branch name carries the key's `ref`, the form `tk-harness tracker key <KEY>` prints. What each tracker calls a story, a blocker or an epic, and its key forms, are in `tk-harness prompt ref-trackers`.
 
@@ -229,7 +232,9 @@ Each command says which model it expects and reports what it is actually running
 | `/tk-new-engagement` | **Opus** | reads requirements against a real system, explores decisions and writes every story the engagement will build |
 | `/tk-pr-review` | Sonnet | orchestrates and fixes; the review itself is the reviewers', pinned to Opus and given only the diff — which keeps the expensive part small |
 | `/tk-archive-adrs` | Sonnet | mechanical, apart from the drift check |
+| `/tk-refresh-baseline` | Sonnet+ | reads the code against four documents; a weaker model reports "nothing drifted" convincingly |
 | `/tk-bootstrap` | Sonnet+ | iterates on real build errors until green |
+| `/tk-ask` | any | answers from the workflow guide and the repository's state; changes nothing |
 
 **The check points both ways.** `/tk-plan-spec` asks and waits when you are on something *weaker* than Opus. `/tk-implement-spec` and `/tk-close-spec` ask and wait when you are on something *stronger* than Sonnet — a stronger model buys little there and costs the most, because implement is the longest session in the flow.
 
@@ -286,7 +291,7 @@ engagements/<name>/          one per engagement: brief.md, options/, stories/, s
                              the harness: tk-bootstrap · tk-new-story · tk-plan-spec ·
                              tk-implement-spec · tk-close-spec · tk-quick-change ·
                              tk-pr-feedback · tk-pr-review · tk-spike · tk-archive-adrs ·
-                             tk-new-engagement,
+                             tk-refresh-baseline · tk-new-engagement · tk-ask,
                              five read-only reviewers,
                              the skills. Stubs only, written by
                              `tk-harness init delivery` — each fetches its
@@ -296,3 +301,4 @@ engagements/<name>/          one per engagement: brief.md, options/, stories/, s
 
 Owner: `<role/name>`. Changes go through a PR.
 <!-- tk-harness:end delivery -->
+
