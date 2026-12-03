@@ -37,7 +37,7 @@ export function Cart({ menu, lines, onAdd, onRemove, onPlaced }: Props) {
     <aside className="cart">
       <h2>Tu pedido</h2>
       {entries.length === 0 ? (
-        <p className="empty">Tu pedido está vacío.</p>
+        <p className="empty">Aún no agregaste nada. Elige algo del menú para empezar.</p>
       ) : (
         <>
           <ul className="cart-lines">
